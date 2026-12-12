@@ -1,4 +1,6 @@
 # 5a_Create_Socket_for_HTTP_for_webpage_upload_and_download
+## NAME: JEDIDIAH M D
+## REG NO:212225230116
 ## AIM :
 To write a PYTHON program for socket for HTTP for web page upload and download
 ## Algorithm
@@ -16,6 +18,88 @@ To write a PYTHON program for socket for HTTP for web page upload and download
 6.Stop the program
 <BR>
 ## Program 
+
+server.py
+~~~~
+import socket
+
+s = socket.socket()
+s.bind(("localhost",3024))
+s.listen(1)
+
+print("Server running...")
+
+while True:
+    c,addr = s.accept()
+    
+    request = c.recv(1024).decode()
+    print("Request received")
+
+    if "GET" in request:
+        f = open("index.html","r")
+        data = f.read()
+        f.close()
+
+        response = "HTTP/1.1 200 OK\n\n" + data
+        c.send(response.encode())
+
+    elif "POST" in request:
+        data = request.split("\n\n")[1]
+
+        f = open("upload.txt","w")
+        f.write(data)
+        f.close()
+
+        c.send("HTTP/1.1 200 OK\n\nFile Uploaded".encode())
+
+    c.close()
+~~~~
+client.py
+~~~
+import socket
+
+s = socket.socket()
+s.connect(("localhost",3024))
+
+ch = input("1.Download 2.Upload : ")
+
+if ch == "1":
+    req = "GET / HTTP/1.1\nHost: localhost\n\n"
+    s.send(req.encode())
+
+    data = s.recv(4096)
+    print(data.decode())
+
+else:
+    msg = input("Enter data to upload: ")
+
+    req = "POST / HTTP/1.1\nHost: localhost\n\n" + msg
+    s.send(req.encode())
+
+    data = s.recv(1024)
+    print(data.decode())
+
+s.close()
+~~~
+index.html
+~~~
+<html>
+    <head>
+        <title>index html server</title>
+    </head>
+    <body>
+        <h1>Hello from python socket server</h1>
+        
+    </body>
+   
+</html>
+~~~
 ## OUTPUT
+<img width="893" height="553" alt="image" src="https://github.com/user-attachments/assets/79ed9296-4997-451a-bd09-f911e3ba512e" />
+
+
+<img width="882" height="576" alt="image" src="https://github.com/user-attachments/assets/1b3d59f8-1018-4677-9d64-b8e9b9d77bbd" />
+
+
 ## Result
 Thus the socket for HTTP for web page upload and download created and Executed
